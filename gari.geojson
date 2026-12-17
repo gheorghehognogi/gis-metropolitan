@@ -1,0 +1,25 @@
+{
+"type": "FeatureCollection",
+"name": "gari",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "name": "Baciu Triaj Hm" }, "geometry": { "type": "Point", "coordinates": [ 23.527375, 46.787124 ] } },
+{ "type": "Feature", "properties": { "name": "Suceag" }, "geometry": { "type": "Point", "coordinates": [ 23.483594, 46.797881 ] } },
+{ "type": "Feature", "properties": { "name": "Nada?el" }, "geometry": { "type": "Point", "coordinates": [ 23.425837, 46.815217 ] } },
+{ "type": "Feature", "properties": { "name": "Clujana" }, "geometry": { "type": "Point", "coordinates": [ 23.606662, 46.785602 ] } },
+{ "type": "Feature", "properties": { "name": "Apahida" }, "geometry": { "type": "Point", "coordinates": [ 23.744599, 46.792141 ] } },
+{ "type": "Feature", "properties": { "name": "Radaia" }, "geometry": { "type": "Point", "coordinates": [ 23.462853, 46.801071 ] } },
+{ "type": "Feature", "properties": { "name": "Apahida halta" }, "geometry": { "type": "Point", "coordinates": [ 23.758121, 46.815245 ] } },
+{ "type": "Feature", "properties": { "name": "Radaia" }, "geometry": { "type": "Point", "coordinates": [ 23.462535, 46.801107 ] } },
+{ "type": "Feature", "properties": { "name": "Mera" }, "geometry": { "type": "Point", "coordinates": [ 23.444274, 46.806698 ] } },
+{ "type": "Feature", "properties": { "name": "Baciu" }, "geometry": { "type": "Point", "coordinates": [ 23.517928, 46.794435 ] } },
+{ "type": "Feature", "properties": { "name": "Tetarom" }, "geometry": { "type": "Point", "coordinates": [ 23.560204, 46.780793 ] } },
+{ "type": "Feature", "properties": { "name": "Cluj-Napoca" }, "geometry": { "type": "Point", "coordinates": [ 23.587907, 46.785004 ] } },
+{ "type": "Feature", "properties": { "name": "Pod IRA" }, "geometry": { "type": "Point", "coordinates": [ 23.642098, 46.781925 ] } },
+{ "type": "Feature", "properties": { "name": "Sopor" }, "geometry": { "type": "Point", "coordinates": [ 23.657922, 46.777773 ] } },
+{ "type": "Feature", "properties": { "name": "Aeroport" }, "geometry": { "type": "Point", "coordinates": [ 23.688076, 46.780182 ] } },
+{ "type": "Feature", "properties": { "name": "Dezmir" }, "geometry": { "type": "Point", "coordinates": [ 23.724563, 46.785862 ] } },
+{ "type": "Feature", "properties": { "name": "Apahida Nord" }, "geometry": { "type": "Point", "coordinates": [ 23.75754, 46.802228 ] } },
+{ "type": "Feature", "properties": { "name": "Nod Campenesti" }, "geometry": { "type": "Point", "coordinates": [ 23.745923, 46.829654 ] } }
+]
+}

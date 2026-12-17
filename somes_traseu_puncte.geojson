@@ -1,0 +1,12 @@
+{
+"type": "FeatureCollection",
+"name": "somes_traseu_puncte",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "Name": "Nod A (Barajul Floresti)" }, "geometry": { "type": "Point", "coordinates": [ 23.481121, 46.750211 ] } },
+{ "type": "Feature", "properties": { "Name": "Nod C (Donath)" }, "geometry": { "type": "Point", "coordinates": [ 23.540445, 46.763355 ] } },
+{ "type": "Feature", "properties": { "Name": "Nod D (Sun)" }, "geometry": { "type": "Point", "coordinates": [ 23.541218, 46.763331 ] } },
+{ "type": "Feature", "properties": { "Name": "Nod E (Emerson - S)" }, "geometry": { "type": "Point", "coordinates": [ 23.666024, 46.788541 ] } },
+{ "type": "Feature", "properties": { "Name": "Nod F (Emerson - N)" }, "geometry": { "type": "Point", "coordinates": [ 23.666106, 46.789025 ] } }
+]
+}

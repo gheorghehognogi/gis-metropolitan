@@ -1,0 +1,14 @@
+{
+"type": "FeatureCollection",
+"name": "arii_naturale_judet",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "name": "Acumularea Somesul Cald" }, "geometry": { "type": "Point", "coordinates": [ 23.330123, 46.73491 ] } },
+{ "type": "Feature", "properties": { "name": "Valea Caprioarelor" }, "geometry": { "type": "Point", "coordinates": [ 23.596011, 46.698284 ] } },
+{ "type": "Feature", "properties": { "name": "Fagetul Clujului" }, "geometry": { "type": "Point", "coordinates": [ 23.560569, 46.714399 ] } },
+{ "type": "Feature", "properties": { "name": "Baile Someseni" }, "geometry": { "type": "Point", "coordinates": [ 23.651199, 46.779956 ] } },
+{ "type": "Feature", "properties": { "name": "Baile Cojocna" }, "geometry": { "type": "Point", "coordinates": [ 23.8409, 46.747844 ] } },
+{ "type": "Feature", "properties": { "name": "Lunca cu lalea pestrita din Valea Sardului" }, "geometry": { "type": "Point", "coordinates": [ 23.354878, 46.90134 ] } },
+{ "type": "Feature", "properties": { "name": "Mini-delta Somesul Cald (PATJ proposal)" }, "geometry": { "type": "Point", "coordinates": [ 23.359526, 46.735316 ] } }
+]
+}

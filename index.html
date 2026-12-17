@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIS Metropolitan ZMC – versiune open</title>
+<meta name="claude:search" content="Platformă WebGIS open source cu datele GIS Metropolitan ale Zonei Metropolitane Cluj: hartă interactivă cu straturi pe domenii, hărți tematice, comparație prin glisare existent vs propus și indicatori demonstrativi pe UAT. Construită cu MapLibre GL JS și PMTiles, fără licențe comerciale.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#ece8e2);--mute:light-dark(#5c5750,#a39d94);--line:light-dark(#cfcac2,#3a3531);--acc:#c8371e;--map:light-dark(#f4f2ee,#1d1b19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .4em;font-weight:700}
+a{color:var(--acc)}button,select,input{font:inherit;color:inherit}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#141210;color:#f4f2ee;display:flex;align-items:center;gap:20px;padding:0 16px;height:56px;position:sticky;top:0;z-index:20}
+header b{font-size:19px;white-space:nowrap}header b span{color:#ff7a5c;font-weight:500;font-size:14px;margin-left:8px}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+nav a{color:#d9d4cc;text-decoration:none;padding:16px 10px;white-space:nowrap;font-size:15px;border-bottom:3px solid transparent}
+nav a:hover{color:#fff}nav a[aria-current]{color:#fff;border-color:var(--acc)}
+.view{display:none}.view.on{display:block}
+</style>
+<header><b>GIS Metropolitan ZMC<span>versiune open</span></b>
+<nav id="nav">
+<a href="#acasa">Acasă</a><a href="#harta">Hartă interactivă</a><a href="#mobilitate">Mobilitate</a><a href="#mediu">Mediu și riscuri</a><a href="#servicii">Servicii</a><a href="#teritoriu">Teritoriu și populație</a><a href="#existent-propus">Existent vs propus</a><a href="#participa">Participă</a><a href="#exemple">Exemple (demonstrativ)</a>
+</nav></header>
+
+<style>
+#acasa .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:calc(100vh - 56px)}
+#acasa .txt{padding:40px clamp(16px,4vw,56px);display:flex;flex-direction:column;justify-content:center}
+#acasa h1{font-size:clamp(32px,4.4vw,52px)}
+#acasa p{max-width:62ch}
+#heroMap{min-height:420px;background:var(--map)}
+.pages{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.pages li{background:var(--panel);padding:12px 14px}.pages a{font-weight:700;text-decoration:none}.pages span{display:block;color:var(--mute);font-size:14px}
+.note{font-size:14px;color:var(--mute);margin-top:18px}
+@media(max-width:860px){#acasa .wrap{grid-template-columns:1fr}#heroMap{min-height:320px}}
+</style>
+<section class="view" id="acasa"><div class="wrap">
+<div class="txt">
+<h1>Datele GIS Metropolitan, pe o platformă deschisă</h1>
+<p>Aceleași 51 de straturi vectoriale ale Zonei Metropolitane Cluj (20 de unități administrativ-teritoriale), publicate fără licențe comerciale: MapLibre GL JS pentru hărți, PMTiles și GeoJSON pentru date, găzduire statică.</p>
+<ul class="pages" id="pageList"></ul>
+<p class="note">Versiune de test, realizată la Facultatea de Geografie (UBB). Harta de bază: © contribuitori OpenStreetMap. Date: ADI Zona Metropolitană Cluj (GIS Metropolitan, clujmet.ro/gis); puncte de interes © contribuitori OpenStreetMap (ODbL).</p>
+</div>
+<div id="heroMap"></div>
+</div></section>
+
+<style>
+.mapview{display:grid;grid-template-columns:320px minmax(0,1fr);height:calc(100vh - 56px)}
+.side{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:14px 14px 30px}
+.side h2{font-size:22px}.side p{font-size:14px;color:var(--mute);margin:0 0 10px}
+.side select,.side input[type=search]{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);border-radius:4px;font-size:16px;margin-bottom:10px}
+details.grp{border-top:1px solid var(--line)}details.grp summary{cursor:pointer;padding:10px 2px;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px}
+details.grp summary::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--c)}
+details.grp summary small{margin-left:auto;color:var(--mute);font-weight:400}
+.lyr{display:flex;gap:8px;align-items:flex-start;padding:5px 0 5px 4px;font-size:15px;cursor:pointer}
+.lyr input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+.lg{margin:0 0 6px 30px;font-size:13px;color:var(--mute)}.lg div{display:flex;gap:6px;align-items:center}.lg i{width:12px;height:12px;border-radius:2px;flex:none}
+.mapbox{position:relative}.mapbox>div.m{position:absolute;inset:0;background:var(--map)}
+.res{font-size:14px;margin:-4px 0 10px;max-height:220px;overflow:auto}.res button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 4px;cursor:pointer}
+.res button:hover{background:var(--bg)}
+.maplibregl-popup-content{background:var(--panel);color:var(--ink);font:14px/1.4 "Schibsted Grotesk",sans-serif;max-width:320px;padding:12px 14px}
+.maplibregl-popup-content h3{font-size:16px;margin-bottom:6px}.maplibregl-popup-content table{border-collapse:collapse;width:100%}
+.maplibregl-popup-content td{border-top:1px solid var(--line);padding:3px 4px;vertical-align:top}.maplibregl-popup-content td:first-child{color:var(--mute);width:42%}
+.maplibregl-popup-tip{display:none}
+.lab{font:700 12px "Schibsted Grotesk",sans-serif;color:#141210;text-shadow:0 0 3px #fff,0 0 3px #fff;pointer-events:none;white-space:nowrap}
+@media(max-width:760px){.mapview{grid-template-columns:1fr;grid-template-rows:minmax(0,62vh) auto;height:auto}.mapbox{order:-1;height:62vh}.side{border-right:0}}
+</style>
+<section class="view" id="harta"><div class="mapview">
+<aside class="side">
+<h2 id="mvTitle">Hartă interactivă</h2><p id="mvDesc"></p>
+<select id="uatSel" aria-label="Mergi la UAT"></select>
+<input type="search" id="q" placeholder="Caută UAT, școală, gară, stație…" aria-label="Căutare">
+<div class="res" id="qres"></div>
+<div id="tree"></div>
+</aside>
+<div class="mapbox"><div class="m" id="mainMap"></div></div>
+</div></section>
+
+<style>
+#swipeBox{position:relative;height:calc(100vh - 56px - 52px)}#swipeBox>div.m{position:absolute;inset:0;background:var(--map)}
+#bar{position:absolute;top:0;bottom:0;width:4px;background:var(--acc);z-index:5;cursor:ew-resize;touch-action:none}
+#bar::after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--acc);color:#fff;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px}
+.swtop{display:flex;justify-content:space-between;gap:12px;padding:0 16px;height:52px;align-items:center;background:var(--panel);border-bottom:1px solid var(--line);font-size:15px}
+.swtop b{font-size:16px}.tagL,.tagR{padding:2px 8px;border-radius:3px;color:#fff;font-size:13px}.tagL{background:#555}.tagR{background:var(--acc)}
+</style>
+<section class="view" id="existent-propus">
+<div class="swtop"><span><span class="tagL">stânga</span> <b>Existent:</b> drumuri, cale ferată, piste de biciclete, A3, gări</span><span><b>Propus:</b> SIDU, centura metropolitană, metrou, PATJ, coridoare ciclabile <span class="tagR">dreapta</span></span></div>
+<div id="swipeBox"><div class="m" id="swL"></div><div class="m" id="swR"></div><div id="bar" role="slider" aria-label="Glisor existent / propus" tabindex="0"></div></div>
+</section>
+
+<style>
+#participa .in{max-width:860px;margin:0 auto;padding:48px 16px}
+#participa h1{font-size:clamp(32px,4vw,48px)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;border-radius:4px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:28px 0}
+.steps div{background:var(--panel);padding:16px}.steps b{display:block;font-size:17px;margin-bottom:4px}
+</style>
+<section class="view" id="participa"><div class="in">
+<h1>Participă: semnalați o problemă sau o propunere</h1>
+<p>Chestionarul pentru locuitori rămâne, deocamdată, cel din ArcGIS Survey123: tema, problemă sau propunere, locul pe hartă și o descriere scurtă. Este anonim, iar răspunsurile nu sunt publice.</p>
+<p><a class="btn" href="https://survey123.arcgis.com/share/8ea70727d9c341c3b97bb413e6f7bd71">Deschide chestionarul</a></p>
+<div class="steps">
+<div><b>Acum</b>Formularul Survey123 existent, deschis într-o filă nouă.</div>
+<div><b>În varianta open</b>Același formular, refăcut în KoboToolbox (open source), cu întrebare de localizare pe hartă.</div>
+<div><b>Pe hartă</b>Răspunsurile aprobate de echipă pot fi afișate ca strat, după moderare.</div>
+</div>
+<p class="note">Adresa formularului: survey123.arcgis.com/share/8ea70727d9c341c3b97bb413e6f7bd71</p>
+</div></section>
+
+<style>
+#exemple .warn{background:#fdf1c7;color:#3d3000;padding:10px 16px;font-size:14px;border-bottom:1px solid #e3cf7d}
+.dash{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1px;background:var(--line);height:calc(100vh - 56px - 64px)}
+.dash>div{background:var(--panel);position:relative}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.kpis div{background:var(--panel);padding:12px 14px}.kpis span{display:block;font-size:13px;color:var(--mute)}.kpis b{font-size:clamp(22px,2.6vw,32px)}
+#dashMap{position:absolute;inset:0;background:var(--map)}
+.ctl{position:absolute;top:10px;left:10px;z-index:3;background:var(--panel);padding:6px 8px;border:1px solid var(--line);border-radius:4px;font-size:14px;max-width:calc(100% - 60px)}
+.ctl select{min-height:40px;border:1px solid var(--line);background:var(--bg);padding:4px 6px;font-size:15px;max-width:100%}
+.ramp{display:flex;gap:6px;align-items:center;margin-top:4px;font-size:12px;color:var(--mute)}.ramp i{height:10px;flex:1;background:linear-gradient(90deg,#ffffb2,#fecc5c,#fd8d3c,#f03b20,#bd0026)}
+.chart{padding:14px 16px;overflow-y:auto;height:100%}
+.chart h3{font-size:17px}.row{display:grid;grid-template-columns:110px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:13px;padding:2px 0}
+.row div{height:14px;background:var(--bg)}.row div i{display:block;height:100%;background:var(--acc)}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.dash{grid-template-columns:1fr;height:auto}.dash>div:first-child{height:60vh}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="view" id="exemple">
+<div class="warn"><b>Pagină demonstrativă.</b> Indicatorii sunt calculați automat din straturile GIS Metropolitan (nicio valoare nouă adăugată) și nu reprezintă date oficiale ale Zonei Metropolitane Cluj. Cifrele se recalculează pentru UAT-urile vizibile pe hartă.</div>
+<div class="kpis"><div><span>Populație estimată</span><b id="k1">–</b></div><div><span>Unități de învățământ</span><b id="k2">–</b></div><div><span>Farmacii (OSM)</span><b id="k3">–</b></div><div><span>Stații de transport public</span><b id="k4">–</b></div></div>
+<div class="dash">
+<div><div id="dashMap"></div><div class="ctl"><label>Hartă colorată după <select id="fld"></select></label><div class="ramp"><span id="rmin"></span><i></i><span id="rmax"></span></div></div></div>
+<div><div class="chart"><h3 id="chT">Populație la max. 500 m de o stație de transport public (%)</h3><select id="chF" aria-label="Indicator grafic" style="min-height:40px;margin-bottom:10px;border:1px solid var(--line);background:var(--bg);font-size:15px"></select><div id="rows"></div><p class="note" id="chN"></p></div></div>
+</div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
+<script src="https://unpkg.com/pmtiles@3.2.1/dist/pmtiles.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const Z = window.ZMC, $ = i => document.getElementById(i);
+if (!window.maplibregl) document.querySelectorAll('#heroMap,#mainMap,#swL,#dashMap').forEach(e=>e.innerHTML='<p style="padding:20px">Biblioteca de hărți nu s-a putut încărca. Reîncărcați pagina.</p>');
+const abs = p => new URL(p, location.href).href;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n >= 10000 ? (n/1000).toFixed(1).replace('.', ',') + 'k' : Math.round(n).toLocaleString('ro-RO');
+
+/* PMTiles: whole file fetched once, read from memory (works without HTTP range support) */
+class Buf { constructor(u){this.u=u;this.p=null} getKey(){return this.u}
+  async getBytes(o,l){ if(!this.p) this.p = fetch(this.u).then(r=>{if(!r.ok) throw new Error(r.status); return r.arrayBuffer()}); const b = await this.p; return {data:b.slice(o,o+l)} } }
+/* PMTiles is used only when the pmtiles library is on the page (static hosting); this preview serves GeoJSON */
+const proto = window.pmtiles ? new pmtiles.Protocol() : null;
+if (proto && window.maplibregl) maplibregl.addProtocol('pmtiles', proto.tile);
+const pmUrl = id => { const u = abs(''+id+'.pmtiles'); if(!proto.tiles.has(u)) proto.add(new pmtiles.PMTiles(new Buf(u))); return 'pmtiles://'+u; };
+const geoCache = {};
+const getGeo = id => geoCache[id] ??= fetch(abs(''+id+'.geojson')).then(r=>r.json());
+
+const LY = Object.fromEntries(Z.layers.map(l=>[l.id,l]));
+const ZMC_B = [[23.33,46.58],[24.06,47.05]];
+
+function colorExpr(s){
+  if (s.field) return ['coalesce',['get',s.field],'#888'];
+  if (s.cat) return ['match',['to-string',['get',s.cat]],...Object.entries(s.map).flat(),'#999'];
+  if (s.ramp) { const c=['#ffffb2','#fecc5c','#fd8d3c','#f03b20','#bd0026','#7a0019']; return ['interpolate',['linear'],['to-number',['get',s.ramp]],...s.stops.flatMap((v,i)=>[v,c[i]])]; }
+  return s.color;
+}
+function addData(map, l){
+  const sid = 'S_'+l.id;
+  if (!map.getSource(sid)) map.addSource(sid, l.f==='pmtiles' ? {type:'vector', url:pmUrl(l.id)} : {type:'geojson', data:abs(''+l.id+'.geojson')});
+  if (map.getLayer('L_'+l.id)) return;
+  const c = colorExpr(l.s), src = {source:sid, ...(l.f==='pmtiles'?{'source-layer':l.id}:{})};
+  if (l.geom==='Polygon') {
+    map.addLayer({id:'L_'+l.id, type:'fill', ...src, paint:{'fill-color':c,'fill-opacity':l.s.outline?0:(l.s.cat||l.s.ramp?.7:.42)}}, 'top-poly');
+    map.addLayer({id:'O_'+l.id, type:'line', ...src, paint:{'line-color':l.s.outline?c:c,'line-width':l.s.outline?.6:.8,'line-opacity':.9}}, 'top-poly');
+  } else if (l.geom==='LineString') {
+    map.addLayer({id:'L_'+l.id, type:'line', ...src, layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':c,'line-width':['interpolate',['linear'],['zoom'],9,1.2,14,3.2],...(l.s.dash?{'line-dasharray':[2,1.5]}:{})}}, 'top-line');
+  } else {
+    map.addLayer({id:'L_'+l.id, type:'circle', ...src, paint:{'circle-color':c,'circle-radius':['interpolate',['linear'],['zoom'],9,l.n>5000?1.6:3.2,15,6],'circle-stroke-color':'#fff','circle-stroke-width':l.n>5000?0:1}}, 'top-point');
+  }
+}
+function setVis(map, id, on){
+  if (on) addData(map, LY[id]);
+  for (const p of ['L_','O_']) if (map.getLayer(p+id)) map.setLayoutProperty(p+id,'visibility',on?'visible':'none');
+}
+
+/* base: background, UAT fill + outline, Someș axis, UAT labels as HTML markers */
+const bgOf = el => { const c = getComputedStyle(document.getElementById(el)).backgroundColor; return /^rgba?\(/.test(c) && !/,\s*0\)$/.test(c) ? c : '#f4f2ee'; };
+function makeMap(el, opts={}){
+  const map = new maplibregl.Map({container:el, attributionControl:false, bounds:ZMC_B, fitBoundsOptions:{padding:20}, maxZoom:18, minZoom:7,
+    style:{version:8, sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">contribuitori OpenStreetMap</a>'}}, layers:[{id:'bg',type:'background',paint:{'background-color':bgOf(el)}},{id:'osm',type:'raster',source:'osm',paint:{'raster-saturation':-0.7,'raster-opacity':0.85}}]}, ...opts});
+  map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+  map.addControl(new maplibregl.AttributionControl({compact:true, customAttribution:'ADI Zona Metropolitană Cluj · © contribuitori OpenStreetMap · MapLibre'}));
+  map.on('load', async () => {
+    map.addSource('uat',{type:'geojson',data:abs('uat.geojson')});
+    map.addLayer({id:'uatfill',type:'fill',source:'uat',paint:{'fill-color':'#ffffff','fill-opacity':.12}});
+    for (const id of ['top-poly','top-line','top-point']) map.addLayer({id,type:'background',layout:{visibility:'none'}});
+    map.addSource('somes',{type:'geojson',data:abs('somes_ax.geojson')});
+    map.addLayer({id:'somes',type:'line',source:'somes',paint:{'line-color':'#2166ac','line-width':1.6,'line-opacity':.7}},'top-poly');
+    map.addLayer({id:'uatline',type:'line',source:'uat',paint:{'line-color':'#141210','line-width':['interpolate',['linear'],['zoom'],8,.8,13,2]}},'top-point');
+    const g = await getGeo('uat');
+    for (const f of g.features) { const d=document.createElement('div'); d.className='lab'; d.textContent=f.properties.name; new maplibregl.Marker({element:d}).setLngLat(labelPt(f.geometry)).addTo(map); }
+    opts.onReady?.(map);
+  });
+  return map;
+}
+function rings(geom){ return geom.type==='Polygon'?[geom.coordinates[0]]:geom.coordinates.map(p=>p[0]); }
+function area(r){ let a=0; for(let i=0,j=r.length-1;i<r.length;j=i++) a+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]); return Math.abs(a/2); }
+function labelPt(geom){ const r = rings(geom).sort((a,b)=>area(b)-area(a))[0]; let x=0,y=0; for(const p of r){x+=p[0];y+=p[1]} return [x/r.length,y/r.length]; }
+function bbox(geom){ let b=[180,90,-180,-90]; const walk=c=>typeof c[0]==='number'?(b=[Math.min(b[0],c[0]),Math.min(b[1],c[1]),Math.max(b[2],c[0]),Math.max(b[3],c[1])]):c.forEach(walk); walk(geom.coordinates); return b; }
+
+function popupHtml(title, props){
+  const rows = Object.entries(props).filter(([k,v])=>k!=='color'&&v!==null&&v!=='').map(([k,v])=>`<tr><td>${esc(Z.alias[k]||k)}</td><td>${esc(v)}</td></tr>`).join('');
+  return `<h3>${esc(title)}</h3>${rows?`<table>${rows}</table>`:'<p>Stratul nu are atribute.</p>'}`;
+}
+function clickPopups(map, filter=()=>true){
+  map.on('click', e => {
+    const ids = map.getStyle().layers.map(x=>x.id).filter(id=>id.startsWith('L_')&&filter(id)&&map.getLayoutProperty(id,'visibility')!=='none');
+    const box = [[e.point.x-4,e.point.y-4],[e.point.x+4,e.point.y+4]];
+    const f = map.queryRenderedFeatures(box,{layers:ids})[0];
+    if (f) { new maplibregl.Popup({maxWidth:'340px'}).setLngLat(e.lngLat).setHTML(popupHtml(LY[f.layer.id.slice(2)].t, f.properties)).addTo(map); return; }
+    const u = map.queryRenderedFeatures(e.point,{layers:['uatfill']})[0];
+    if (u) new maplibregl.Popup().setLngLat(e.lngLat).setHTML(popupHtml('Unitate administrativ-teritorială', u.properties)).addTo(map);
+  });
+  map.on('mousemove', e => { const ids = map.getStyle().layers.map(x=>x.id).filter(id=>id.startsWith('L_')&&map.getLayoutProperty(id,'visibility')!=='none'); map.getCanvas().style.cursor = ids.length && map.queryRenderedFeatures(e.point,{layers:ids}).length ? 'pointer':''; });
+}
+
+/* ---------- views ---------- */
+const THEMES = {
+  harta:{t:'Hartă interactivă', d:'Toate straturile, grupate pe 13 domenii. Bifați un strat ca să-l afișați; clic pe hartă pentru atribute.', g:null},
+  mobilitate:{t:'Mobilitate și transport', d:'Rețeaua de transport existentă și propusă, ciclism și deplasări pietonale.', g:['D10_Transport','D11_Ciclism_pietonal']},
+  mediu:{t:'Mediu și riscuri naturale', d:'Inundații, alunecări de teren, spații verzi și arii naturale.', g:['D09_Riscuri_naturale','D01_Mediu']},
+  servicii:{t:'Servicii și accesibilitate', d:'Educație, servicii sociale, infrastructură de servicii și puncte de interes.', g:['D02_Accesibilitate_sociala','D03_Infrastructura','D12_POI_OSM']},
+  teritoriu:{t:'Teritoriu și populație', d:'Populație, spațiu construit, cadastru și analize auxiliare.', g:['D04_Demografie_economie','D07_Construit_populatie','D08_Cadastru','D13_Analize_auxiliare']},
+};
+const PAGES = [['harta','Hartă interactivă','toate cele 51 de straturi, pe domenii'],['mobilitate','Mobilitate','transport și ciclism'],['mediu','Mediu și riscuri','inundații, alunecări, verde'],['servicii','Servicii','educație, sociale, POI'],['teritoriu','Teritoriu și populație','populație, construit, cadastru'],['existent-propus','Existent vs propus','comparație prin glisare'],['participa','Participă','chestionar pentru locuitori'],['exemple','Exemple (demonstrativ)','indicatori pe UAT, la zoom']];
+$('pageList').innerHTML = PAGES.map(([h,t,d])=>`<li><a href="#${h}">${t}</a><span>${d}</span></li>`).join('');
+
+let main, mainReady, curTheme = null;
+const on = new Set(), uatList = [];
+function buildTree(theme){
+  const gs = Z.groups.filter(g=>!theme.g || theme.g.includes(g.k) || g.k==='D06_Administrativ');
+  $('tree').innerHTML = gs.map(g => {
+    const ls = Z.layers.filter(l=>l.g===g.k);
+    return `<details class="grp" style="--c:${g.c}" ${theme.g?'open':''}><summary>${esc(g.t)}<small>${ls.length}</small></summary>` + ls.map(l => {
+      const lg = l.s.legend || (l.s.map && Object.entries(l.s.map)) || null;
+      return `<label class="lyr"><input type="checkbox" data-id="${l.id}" ${on.has(l.id)?'checked':''}><span>${esc(l.t)}</span></label>` +
+        (lg?`<div class="lg" data-for="${l.id}" ${on.has(l.id)?'':'hidden'}>${lg.map(([n,c])=>`<div><i style="background:${esc(c)}"></i>${esc(n)}</div>`).join('')}</div>`:'');
+    }).join('') + '</details>';
+  }).join('');
+}
+$('tree').addEventListener('change', e => {
+  const id = e.target.dataset.id; if (!id) return;
+  e.target.checked ? on.add(id) : on.delete(id);
+  setVis(main, id, e.target.checked);
+  const lg = document.querySelector(`.lg[data-for="${id}"]`); if (lg) lg.hidden = !e.target.checked;
+});
+function applyTheme(key){
+  const th = THEMES[key]; $('mvTitle').textContent = th.t; $('mvDesc').textContent = th.d;
+  if (curTheme === key) return; curTheme = key;
+  for (const id of [...on]) { setVis(main,id,false); on.delete(id); }
+  if (th.g) for (const g of th.g) { const first = Z.layers.find(l=>l.g===g); if (first) on.add(first.id); }
+  for (const id of on) setVis(main,id,true);
+  buildTree(th);
+}
+function showMain(key){
+  if (!main) { main = makeMap('mainMap',{onReady:m=>{ clickPopups(m); mainReady=true; applyTheme(key); }}); initSearch(); }
+  else { main.resize(); if (mainReady) applyTheme(key); }
+}
+async function initSearch(){
+  const g = await getGeo('uat');
+  for (const f of g.features) uatList.push({n:f.properties.name, b:bbox(f.geometry)});
+  uatList.sort((a,b)=>a.n.localeCompare(b.n,'ro'));
+  $('uatSel').innerHTML = '<option value="">Mergi la UAT…</option><option value="*">Zona Metropolitană Cluj (toată)</option>' + uatList.map((u,i)=>`<option value="${i}">${esc(u.n)}</option>`).join('');
+  const pts = [];
+  for (const id of ['unitati_invatamant','gari','metrou_statii','unitati_servicii_sociale','proximitate_transport_public_statii','easybox']) {
+    const d = await getGeo(id); for (const f of d.features) if (f.properties.name) pts.push({n:f.properties.name, c:f.geometry.coordinates, l:id});
+  }
+  $('q').oninput = () => {
+    const s = $('q').value.trim().toLowerCase(); if (s.length<2) { $('qres').innerHTML=''; return; }
+    const hits = [...uatList.map((u,i)=>({n:u.n,k:'UAT',u:i})), ...pts.map(p=>({n:p.n,k:LY[p.l].t,p}))].filter(h=>h.n.toLowerCase().includes(s)).slice(0,30);
+    $('qres').innerHTML = hits.length ? hits.map((h,i)=>`<button data-i="${i}">${esc(h.n)} <small style="color:var(--mute)">· ${esc(h.k)}</small></button>`).join('') : '<p>Niciun rezultat.</p>';
+    $('qres').onclick = e => { const b = e.target.closest('button'); if (!b) return; const h = hits[+b.dataset.i];
+      if (h.u!==undefined) { const bb=uatList[h.u].b; main.fitBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:30}); }
+      else { if (!on.has(h.p.l)) { on.add(h.p.l); setVis(main,h.p.l,true); const cb=document.querySelector(`input[data-id="${h.p.l}"]`); if(cb) cb.checked=true; }
+        main.flyTo({center:h.p.c, zoom:16}); new maplibregl.Popup().setLngLat(h.p.c).setHTML(`<h3>${esc(h.n)}</h3><p>${esc(LY[h.p.l].t)}</p>`).addTo(main); } };
+  };
+}
+$('uatSel').onchange = e => { const v = e.target.value; if (v==='*') main.fitBounds(ZMC_B,{padding:20}); else if (v!=='') { const b=uatList[+v].b; main.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:30}); } };
+
+/* swipe */
+let swL, swR;
+const EX = ['drumuri_existente','cale_ferata_existenta','rute_feroviare','autostrada_A3','piste_biciclete_existente','gari'];
+const PR = ['propuneri_infrastructura_SIDU','centura_metropolitana','centura_metropolitana_legaturi','centura_metropolitana_noduri','metrou_trasee','metrou_statii','drum_expres_propus_ADR','modernizari_PATJ','coridoare_ciclabile_metropolitane','trasee_ciclabile_majore_PATJ','centuri_ocolitoare'];
+function showSwipe(){
+  if (swL) { swL.resize(); swR.resize(); return; }
+  swL = makeMap('swL',{onReady:m=>{EX.forEach(id=>setVis(m,id,true)); clickPopups(m);}});
+  swR = makeMap('swR',{onReady:m=>{PR.forEach(id=>setVis(m,id,true)); clickPopups(m);}});
+  let lock=false; const sync=(a,b)=>()=>{ if(lock) return; lock=true; b.jumpTo({center:a.getCenter(),zoom:a.getZoom()}); lock=false; };
+  swL.on('move',sync(swL,swR)); swR.on('move',sync(swR,swL));
+  const box=$('swipeBox'), bar=$('bar'); let x=.5;
+  const place = () => { const w=box.clientWidth; bar.style.left=(x*w-2)+'px'; $('swR').style.clipPath=`inset(0 0 0 ${x*w}px)`; };
+  place(); new ResizeObserver(place).observe(box);
+  const drag = e => { const r=box.getBoundingClientRect(); x=Math.min(.98,Math.max(.02,(e.clientX-r.left)/r.width)); place(); };
+  bar.addEventListener('pointerdown', e => { bar.setPointerCapture(e.pointerId); bar.onpointermove = drag; });
+  bar.addEventListener('pointerup', () => bar.onpointermove = null);
+  bar.addEventListener('keydown', e => { if(e.key==='ArrowLeft'){x=Math.max(.02,x-.05);place()} if(e.key==='ArrowRight'){x=Math.min(.98,x+.05);place()} });
+}
+
+/* dashboard */
+const FIELDS = [['pop_tp_500m_pct','Populație la max. 500 m de o stație TP (%)'],['densitate_loc_km2','Densitate (loc./km²)'],['populatie','Populație estimată'],['farmacii_la_1000','Farmacii la 1000 loc.'],['unitati_invatamant_la_1000','Unități de învățământ la 1000 loc.'],['servicii_sociale_la_1000','Servicii sociale la 1000 loc.'],['dist_tp_medie_m','Distanța medie până la TP (m)'],['mai_mediu_ponderat','Indice MAI mediu ponderat'],['construit_pct','Suprafață construită (%)'],['inundabil_pct','Suprafață inundabilă (%)'],['alunecari_nr','Alunecări de teren (nr.)']];
+let dash, ind;
+function showDash(){
+  if (dash) { dash.resize(); return; }
+  $('fld').innerHTML = FIELDS.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');
+  $('chF').innerHTML = $('fld').innerHTML;
+  dash = makeMap('dashMap',{onReady: async m => {
+    ind = await getGeo('indicatori_uat');
+    ind.features.forEach(f=>f.bb=bbox(f.geometry));
+    m.addSource('ind',{type:'geojson',data:ind});
+    m.addLayer({id:'indf',type:'fill',source:'ind',paint:{'fill-opacity':.85}},'uatline');
+    m.on('click','indf',e=>new maplibregl.Popup().setLngLat(e.lngLat).setHTML(popupHtml(e.features[0].properties.name,e.features[0].properties)).addTo(m));
+    m.on('mouseenter','indf',()=>m.getCanvas().style.cursor='pointer'); m.on('mouseleave','indf',()=>m.getCanvas().style.cursor='');
+    paint(); stats(); m.on('moveend',stats);
+  }});
+  $('fld').onchange = paint; $('chF').onchange = stats;
+}
+function paint(){
+  const k = $('fld').value, v = ind.features.map(f=>+f.properties[k]), lo=Math.min(...v), hi=Math.max(...v), c=['#ffffb2','#fecc5c','#fd8d3c','#f03b20','#bd0026'];
+  const stops = c.flatMap((col,i)=>[lo+(hi-lo)*i/4+(i?1e-9*i:0), col]);
+  dash.setPaintProperty('indf','fill-color', hi>lo?['interpolate',['linear'],['to-number',['get',k]],...stops]:c[0]);
+  $('rmin').textContent = fmt(lo); $('rmax').textContent = fmt(hi);
+}
+function stats(){
+  const b = dash.getBounds(), vb=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()];
+  const vis = ind.features.filter(f=>f.bb[0]<vb[2]&&f.bb[2]>vb[0]&&f.bb[1]<vb[3]&&f.bb[3]>vb[1]).map(f=>f.properties);
+  const sum = k => vis.reduce((a,p)=>a+(+p[k]||0),0);
+  $('k1').textContent = fmt(sum('populatie')); $('k2').textContent = fmt(sum('unitati_invatamant')); $('k3').textContent = fmt(sum('farmacii')); $('k4').textContent = fmt(sum('statii_tp'));
+  const k = $('chF').value, max = Math.max(...vis.map(p=>+p[k]), 1e-9);
+  $('chT').textContent = FIELDS.find(f=>f[0]===k)[1];
+  $('rows').innerHTML = vis.sort((a,b)=>b[k]-a[k]).map(p=>`<div class="row"><span>${esc(p.name)}</span><div><i style="width:${(100*p[k]/max).toFixed(1)}%"></i></div><span>${esc((+p[k]).toLocaleString('ro-RO',{maximumFractionDigits:1}))}</span></div>`).join('');
+  $('chN').textContent = `${vis.length} din 20 UAT-uri vizibile pe hartă.`;
+}
+
+/* hero */
+let hero;
+function showHero(){ if (hero) { hero.resize(); return; } hero = makeMap('heroMap',{interactive:true, onReady:m=>{ ['localitati','cale_ferata_existenta','autostrada_A3'].forEach(id=>setVis(m,id,true)); clickPopups(m); }}); }
+
+/* router */
+function route(){
+  const h = location.hash.slice(1) || 'acasa', view = THEMES[h] ? 'harta' : h;
+  if (!$(view)) return;
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id===view));
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current', a.hash==='#'+h));
+  document.querySelector(`nav a[href="#${h}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});
+  if (view==='harta') showMain(h); else if (view==='existent-propus') showSwipe(); else if (view==='exemple') showDash(); else if (view==='acasa') showHero();
+}
+addEventListener('hashchange', route); route();
+}
+</script>
+</body>
+</html>

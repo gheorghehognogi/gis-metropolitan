@@ -1,0 +1,27 @@
+{
+"type": "FeatureCollection",
+"name": "statii_incarcare_electrica",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "name": "Autoworld - Volkswagen", "schedule": "L-V 08:00-18:00", "type": "Type 2" }, "geometry": { "type": "Point", "coordinates": [ 23.536932, 46.755423 ] } },
+{ "type": "Feature", "properties": { "name": "LEK3.CO -VIVO! Cluj-Napoca", "schedule": "24", "type": "Type 2" }, "geometry": { "type": "Point", "coordinates": [ 23.531867, 46.749942 ] } },
+{ "type": "Feature", "properties": { "name": "EVconnect", "schedule": "L-V 07:00-22:00", "type": "Type 2" }, "geometry": { "type": "Point", "coordinates": [ 23.540606, 46.758302 ] } },
+{ "type": "Feature", "properties": { "name": "Golden Tulip Ana Dome", "schedule": "24", "type": "Wall (Euro)" }, "geometry": { "type": "Point", "coordinates": [ 23.576746, 46.752183 ] } },
+{ "type": "Feature", "properties": { "name": "Autoworld - Audi", "schedule": "L-V 08:00-18:00", "type": "Type 2" }, "geometry": { "type": "Point", "coordinates": [ 23.592751, 46.743098 ] } },
+{ "type": "Feature", "properties": { "name": "SC TERAX SRL", "schedule": "L-V 08:00-17:00", "type": "Type 2" }, "geometry": { "type": "Point", "coordinates": [ 23.601632, 46.748187 ] } },
+{ "type": "Feature", "properties": { "name": "Grand Hotel Italia", "schedule": "24", "type": "Type 2" }, "geometry": { "type": "Point", "coordinates": [ 23.605939, 46.752311 ] } },
+{ "type": "Feature", "properties": { "name": "Lol et Lola Hotel", "schedule": "24", "type": "Type 2" }, "geometry": { "type": "Point", "coordinates": [ 23.585565, 46.764447 ] } },
+{ "type": "Feature", "properties": { "name": "Parking Primarie", "schedule": "24", "type": "Type 2" }, "geometry": { "type": "Point", "coordinates": [ 23.584687, 46.767751 ] } },
+{ "type": "Feature", "properties": { "name": "Ary", "schedule": "24", "type": "Three Phase" }, "geometry": { "type": "Point", "coordinates": [ 23.579453, 46.781361 ] } },
+{ "type": "Feature", "properties": { "name": "Liberty Technology Park", "schedule": "24", "type": "Type 2" }, "geometry": { "type": "Point", "coordinates": [ 23.594333, 46.787904 ] } },
+{ "type": "Feature", "properties": { "name": "General Security", "schedule": "L-V 08:00-17:00", "type": "Type 2, CCS/SAE, CHAdeMO" }, "geometry": { "type": "Point", "coordinates": [ 23.609706, 46.787477 ] } },
+{ "type": "Feature", "properties": { "name": "Kaufland", "schedule": "L-S: 07:00-22:30, D: 08:00-20:00", "type": "Type 2, CCS/SAE, CHAdeMO" }, "geometry": { "type": "Point", "coordinates": [ 23.61398, 46.782091 ] } },
+{ "type": "Feature", "properties": { "name": "Auchan", "schedule": "24", "type": "Type 2" }, "geometry": { "type": "Point", "coordinates": [ 23.626613, 46.771203 ] } },
+{ "type": "Feature", "properties": { "name": "Univers T", "schedule": "24", "type": "Type 2" }, "geometry": { "type": "Point", "coordinates": [ 23.626457, 46.772598 ] } },
+{ "type": "Feature", "properties": { "name": "Medisprof Cancer Center", "schedule": "L-V 07:00-21:00", "type": "Type 2" }, "geometry": { "type": "Point", "coordinates": [ 23.660931, 46.797015 ] } },
+{ "type": "Feature", "properties": { "name": "Ford, Sânnicoara | RMB Inter Aut", "schedule": "L-V 08:00-18:00", "type": "Type 3" }, "geometry": { "type": "Point", "coordinates": [ 23.713503, 46.784025 ] } },
+{ "type": "Feature", "properties": { "name": "Kaufland", "schedule": "L-S: 07:30-21:30, D: 08:00 - 18:00", "type": "Type 2" }, "geometry": { "type": "Point", "coordinates": [ 23.817458, 46.560456 ] } },
+{ "type": "Feature", "properties": { "name": "Aleea 1 Mai B4", "schedule": "24", "type": "Type 2" }, "geometry": { "type": "Point", "coordinates": [ 23.026712, 46.863065 ] } },
+{ "type": "Feature", "properties": { "name": "Unirii Parking Lot", "schedule": "24", "type": "Type 2, CCS/SAE, CHAdeMO" }, "geometry": { "type": "Point", "coordinates": [ 23.589612, 46.770552 ] } }
+]
+}
